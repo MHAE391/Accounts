@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>بوابة استعلام بيانات الطلاب</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Cairo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            cairo: ['Cairo', 'Arial', 'Tahoma', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Cairo', Arial, Tahoma, sans-serif;
+    }
+    /* Smooth reveal animations */
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-fade-up {
+      animation: fadeSlideUp 0.35s ease-out forwards;
+    }
+    /* Remove number input arrows if ever switched */
+    input::-webkit-outer-spin-button,
+    input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 text-slate-800 flex flex-col justify-between p-4 sm:p-6">
+
+  <!-- Toast Notification -->
+  <div
+    id="toast"
+    role="status"
+    aria-live="polite"
+    class="fixed top-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-sm font-semibold px-5 py-2.5 rounded-full shadow-xl opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-2"
+  >
+    <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+    </svg>
+    <span id="toast-text">تم النسخ!</span>
+  </div>
+
+  <!-- Main Container -->
+  <main class="w-full max-w-xl mx-auto my-auto py-4 sm:py-8">
+
+    <!-- Main Card -->
+    <div class="bg-white/95 backdrop-blur rounded-3xl shadow-xl shadow-blue-900/10 border border-white overflow-hidden">
+
+      <!-- Header Banner -->
+      <div class="bg-gradient-to-l from-blue-600 via-blue-700 to-indigo-700 px-6 sm:px-8 py-7 text-center text-white relative overflow-hidden">
+        <!-- Decorative circles -->
+        <div class="absolute -top-10 -right-10 w-32 h-32 rounded-full bg-white/10 pointer-events-none"></div>
+        <div class="absolute -bottom-12 -left-8 w-36 h-36 rounded-full bg-indigo-400/20 pointer-events-none"></div>
+
+        <div class="relative z-10 flex flex-col items-center">
+          <div class="w-16 h-16 rounded-2xl bg-white/15 backdrop-blur-sm border border-white/25 flex items-center justify-center mb-3 shadow-inner">
+            <svg class="w-9 h-9 text-white" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 14v7" />
+            </svg>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">بوابة استعلام بيانات الطلاب</h1>
+          <p class="mt-2 text-blue-100 text-sm sm:text-base max-w-md leading-relaxed">
+            أدخل الرقم القومي الخاص بك (14 رقماً) لعرض اسمك والإيميل وكلمة المرور
+          </p>
+        </div>
+      </div>
+
+      <!-- Body Content -->
+      <div class="p-6 sm:p-8">
+
+        <!-- Search Form -->
+        <form id="search-form" novalidate class="space-y-4">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <label for="nid-input" class="text-sm sm:text-base font-bold text-slate-700">
+                الرقم القومي
+              </label>
+              <span
+                id="char-counter"
+                dir="ltr"
+                class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-500 transition-colors"
+              >
+                0 / 14
+              </span>
+            </div>
+
+            <div class="relative">
+              <input
+                type="text"
+                id="nid-input"
+                inputmode="numeric"
+                maxlength="14"
+                autocomplete="off"
+                dir="ltr"
+                placeholder="30101010101234"
+                class="w-full text-center text-xl sm:text-2xl font-bold tracking-widest bg-slate-50 border-2 border-slate-200 rounded-2xl py-3.5 px-4 text-slate-800 placeholder:text-slate-300 focus:outline-none focus:border-blue-600 focus:bg-white focus:ring-4 focus:ring-blue-100 transition-all"
+              />
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="flex flex-col sm:flex-row gap-3 pt-1">
+            <button
+              type="submit"
+              id="search-btn"
+              class="flex-1 bg-gradient-to-l from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 active:scale-[0.98] text-white font-bold text-base sm:text-lg py-3.5 px-6 rounded-2xl shadow-lg shadow-blue-600/25 transition-all flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 12a7.5 7.5 0 0012.15 4.65z" />
+              </svg>
+              <span>استعلام</span>
+            </button>
+
+            <button
+              type="button"
+              id="clear-btn"
+              class="sm:w-32 bg-slate-100 hover:bg-slate-200 active:scale-[0.98] text-slate-700 font-bold text-base py-3.5 px-5 rounded-2xl transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+            >
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+              <span>مسح</span>
+            </button>
+          </div>
+        </form>
+
+        <!-- Error Message Box -->
+        <div
+          id="error-box"
+          class="hidden mt-5 bg-rose-50 border border-rose-200 text-rose-700 rounded-2xl p-4 flex items-start gap-3 animate-fade-up"
+          role="alert"
+        >
+          <svg class="w-6 h-6 text-rose-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+          </svg>
+          <p id="error-text" class="text-sm sm:text-base font-semibold leading-relaxed"></p>
+        </div>
+
+        <!-- Result Card -->
+        <div
+          id="result-card"
+          class="hidden mt-6 bg-gradient-to-b from-blue-50/80 to-indigo-50/50 border-2 border-blue-200/80 rounded-2xl p-5 sm:p-6 space-y-4 animate-fade-up"
+        >
+          <!-- Found Badge -->
+          <div class="flex items-center justify-between border-b border-blue-200/70 pb-3">
+            <div class="flex items-center gap-2 text-emerald-700 font-bold text-sm sm:text-base">
+              <span class="w-6 h-6 rounded-full bg-emerald-100 flex items-center justify-center">
+                <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+              </span>
+              تم العثور على بياناتك بنجاح
+            </div>
+          </div>
+
+          <!-- Student Name -->
+          <div class="bg-white rounded-xl p-4 border border-blue-100 shadow-sm">
+            <span class="block text-xs font-bold text-slate-400 mb-1">اسم الطالب</span>
+            <p id="res-name" class="text-lg sm:text-xl font-extrabold text-slate-800"></p>
+          </div>
+
+          <!-- Email / Student ID -->
+          <div class="bg-white rounded-xl p-4 border border-blue-100 shadow-sm">
+            <span class="block text-xs font-bold text-slate-400 mb-1.5">الإيميل / كود الطالب</span>
+            <div class="flex items-center justify-between gap-3">
+              <p id="res-email" dir="ltr" class="text-base sm:text-lg font-bold text-blue-700 break-all text-right sm:text-left select-all"></p>
+              <button
+                type="button"
+                onclick="copyValue('res-email', 'تم نسخ الإيميل!')"
+                class="shrink-0 bg-blue-50 hover:bg-blue-100 active:scale-95 text-blue-700 font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl border border-blue-200 transition-all flex items-center gap-1.5 cursor-pointer"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                </svg>
+                <span>نسخ</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Password -->
+          <div class="bg-white rounded-xl p-4 border border-blue-100 shadow-sm">
+            <span class="block text-xs font-bold text-slate-400 mb-1.5">كلمة المرور</span>
+            <div class="flex items-center justify-between gap-2 sm:gap-3">
+              <p id="res-password" dir="ltr" class="text-base sm:text-lg font-bold text-slate-800 tracking-wider break-all select-all"></p>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  id="toggle-pass-btn"
+                  onclick="togglePasswordVisibility()"
+                  title="إظهار / إخفاء كلمة المرور"
+                  class="bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 font-bold text-xs sm:text-sm px-3 py-2 rounded-xl border border-slate-200 transition-all flex items-center gap-1 cursor-pointer"
+                >
+                  <svg id="eye-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                  </svg>
+                  <span id="toggle-pass-text">إظهار</span>
+                </button>
+                <button
+                  type="button"
+                  onclick="copyActualPassword()"
+                  class="bg-blue-50 hover:bg-blue-100 active:scale-95 text-blue-700 font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl border border-blue-200 transition-all flex items-center gap-1.5 cursor-pointer"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                  </svg>
+                  <span>نسخ</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Platform Quick Link -->
+          <a
+            href="https://me-portal.qureo.education"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="w-full mt-2 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-bold text-sm sm:text-base py-3 px-4 rounded-xl shadow-md shadow-emerald-600/20 transition-all flex items-center justify-center gap-2"
+          >
+            <span>الدخول إلى المنصة التعليمية</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+            </svg>
+          </a>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <footer class="text-center text-xs text-slate-400 py-2">
+    بوابة استعلام بيانات الطلاب
+  </footer>
+  <script>
+    let studentsData = [];
+    let currentPassword = "";
+    let isPasswordVisible = false;
+    let toastTimer = null;
+
+    const nidInput = document.getElementById("nid-input");
+    const charCounter = document.getElementById("char-counter");
+    const searchForm = document.getElementById("search-form");
+    const clearBtn = document.getElementById("clear-btn");
+    const errorBox = document.getElementById("error-box");
+    const errorText = document.getElementById("error-text");
+    const resultCard = document.getElementById("result-card");
+    const resName = document.getElementById("res-name");
+    const resEmail = document.getElementById("res-email");
+    const resPassword = document.getElementById("res-password");
+    const togglePassText = document.getElementById("toggle-pass-text");
+    const eyeIcon = document.getElementById("eye-icon");
+
+    async function loadStudentsData() {
+      try {
+        const res = await fetch("./data/students.json", { cache: "no-store" });
+        if (res.ok) {
+          const remote = await res.json();
+          if (Array.isArray(remote)) {
+            studentsData = remote;
+          }
+        }
+      } catch (e) {
+        console.warn("Could not fetch ./data/students.json:", e);
+      }
+    }
+
+    nidInput.addEventListener("input", () => {
+      let val = nidInput.value
+        .replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d))
+        .replace(/\D/g, "")
+        .slice(0, 14);
+
+      nidInput.value = val;
+      charCounter.textContent = `${val.length} / 14`;
+
+      if (val.length === 14) {
+        charCounter.className = "text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 transition-colors";
+      } else {
+        charCounter.className = "text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-500 transition-colors";
+      }
+
+      if (!errorBox.classList.contains("hidden")) {
+        errorBox.classList.add("hidden");
+      }
+    });
+
+    searchForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const nid = nidInput.value.trim();
+
+      errorBox.classList.add("hidden");
+      resultCard.classList.add("hidden");
+
+      if (nid.length !== 14) {
+        showError("يرجى إدخال الرقم القومي كاملاً (14 رقماً) بشكل صحيح.");
+        return;
+      }
+
+      if (!studentsData.length) {
+        await loadStudentsData();
+      }
+
+      const found = studentsData.find(s => String(s.nid || "").replace(/\D/g, "") === nid);
+
+      if (!found) {
+        showError("لم يتم العثور على بيانات لهذا الرقم القومي. تأكد من إدخال الـ 14 رقماً بشكل صحيح.");
+        return;
+      }
+
+      resName.textContent = found.name || "غير متوفر";
+      resEmail.textContent = found.email || "غير متوفر";
+      currentPassword = found.password ? String(found.password) : "غير متوفر";
+      isPasswordVisible = false;
+      renderPasswordState();
+
+      resultCard.classList.remove("hidden");
+      resultCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+
+    function showError(msg) {
+      errorText.textContent = msg;
+      errorBox.classList.remove("hidden");
+    }
+
+    clearBtn.addEventListener("click", () => {
+      nidInput.value = "";
+      charCounter.textContent = "0 / 14";
+      charCounter.className = "text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-500 transition-colors";
+      errorBox.classList.add("hidden");
+      resultCard.classList.add("hidden");
+      currentPassword = "";
+      isPasswordVisible = false;
+      nidInput.focus();
+    });
+
+    function renderPasswordState() {
+      if (isPasswordVisible) {
+        resPassword.textContent = currentPassword;
+        togglePassText.textContent = "إخفاء";
+        eyeIcon.innerHTML = `
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+        `;
+      } else {
+        resPassword.textContent = "•".repeat(Math.min(Math.max(currentPassword.length, 6), 12));
+        togglePassText.textContent = "إظهار";
+        eyeIcon.innerHTML = `
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+        `;
+      }
+    }
+
+    function togglePasswordVisibility() {
+      isPasswordVisible = !isPasswordVisible;
+      renderPasswordState();
+    }
+
+    function copyTextToClipboard(text, message) {
+      try {
+        const tempInput = document.createElement("textarea");
+        tempInput.value = text;
+        tempInput.style.position = "fixed";
+        tempInput.style.opacity = "0";
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand("copy");
+        document.body.removeChild(tempInput);
+        showToast(message || "تم النسخ!");
+      } catch (err) {
+        showToast("تعذّر النسخ تلقائياً");
+      }
+    }
+
+    function copyValue(elementId, message) {
+      const el = document.getElementById(elementId);
+      if (el && el.textContent) {
+        copyTextToClipboard(el.textContent.trim(), message);
+      }
+    }
+
+    function copyActualPassword() {
+      if (currentPassword) {
+        copyTextToClipboard(currentPassword, "تم نسخ كلمة المرور!");
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      const toastText = document.getElementById("toast-text");
+      toastText.textContent = msg;
+      toast.classList.remove("opacity-0", "pointer-events-none");
+      toast.classList.add("opacity-100");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add("opacity-0", "pointer-events-none");
+        toast.classList.remove("opacity-100");
+      }, 2200);
+    }
+
+    window.addEventListener("load", loadStudentsData);
+  </script>
+</body>
+</html>
